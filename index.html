@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="pl" data-bs-theme="light">
+<head>
+  <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  <meta charset="UTF-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tester Przeglądarki (Kompatybilność od 1995 r.)</title>
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet"
+    integrity="sha384-QWTKZyjpPEjISv5WaRU9OFeRpok6YctnYmDr5pNlyT2bRjXh0JMhjY6hW+ALEwIH"
+    crossorigin="anonymous"
+  >
+  <link
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
+    rel="stylesheet"
+  >
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <nav class="navbar navbar-expand-lg border-bottom sticky-top bg-body-tertiary">
+    <div class="container">
+      <a class="navbar-brand fw-semibold d-flex align-items-center gap-2" href="#">
+        <i class="bi bi-window-desktop text-primary"></i>
+        <span>Tester Przeglądarki</span>
+      </a>
+      <div class="d-flex align-items-center gap-2">
+        <button id="run-all-btn" type="button" class="btn btn-primary btn-sm">
+          <i class="bi bi-play-fill me-1"></i>Uruchom testy
+        </button>
+        <button id="export-btn" type="button" class="btn btn-outline-secondary btn-sm" title="Pobierz raport JSON">
+          <i class="bi bi-download me-1"></i>Eksportuj JSON
+        </button>
+        <button id="theme-toggle" class="btn btn-outline-secondary btn-sm" type="button" aria-label="Przełącz motyw">
+          <i class="bi bi-moon-stars" id="theme-icon"></i>
+        </button>
+      </div>
+    </div>
+  </nav>
+
+  <main class="container py-4">
+    <noscript>
+      <div class="alert alert-warning" role="alert">
+        <strong>Tryb bez JavaScript:</strong> Twoja przeglądarka nie obsługuje JavaScript lub ma wyłączone skrypty
+        (np. bardzo stare przeglądarki z lat 90.). Poniższe testy obrazów, GIF, audio i wideo działają w czystym HTML.
+      </div>
+    </noscript>
+
+    <!-- Fallback dla przeglądarek z obsługą JS 1.0-1.2 (np. Netscape 2/3, IE 3/4), zanim ruszy ES3/DOM -->
+    <div id="legacy-js-banner"></div>
+    <script type="text/javascript">
+      if (!document.getElementById) {
+        document.write(
+          '<p><b>Tryb bardzo starej przeglądarki (brak document.getElementById):</b> ' +
+          navigator.appName + ' ' + navigator.appVersion +
+          ' | Cookies: ' + (navigator.cookieEnabled ? 'Tak' : 'Nie/brak danych') + '</p><hr>'
+        );
+      }
+    </script>
+
+    <!-- Nagłówek i podsumowanie -->
+    <section class="mb-4">
+      <div class="p-4 rounded-3 border bg-body-tertiary hero-card">
+        <div class="row align-items-center g-3">
+          <div class="col-lg-7">
+            <h1 class="h3 mb-2">Diagnostyka i testy przeglądarki</h1>
+            <p class="text-body-secondary mb-0">
+              Zestaw testów sprawdzających kompatybilność HTML, obrazów (GIF, BMP, JPEG, PNG, SVG), audio, wideo,
+              API przeglądarki oraz podstawową wydajność. Zaprojektowany z zachowaniem zgodności wstecznej.
+            </p>
+          </div>
+          <div class="col-lg-5">
+            <div class="row g-2 text-center">
+              <div class="col-4">
+                <div class="p-2 rounded border bg-body">
+                  <div class="fs-4 fw-bold text-success" id="summary-passed">-</div>
+                  <div class="small text-body-secondary">Zaliczone</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="p-2 rounded border bg-body">
+                  <div class="fs-4 fw-bold text-warning" id="summary-warn">-</div>
+                  <div class="small text-body-secondary">Ostrzeżenia</div>
+                </div>
+              </div>
+              <div class="col-4">
+                <div class="p-2 rounded border bg-body">
+                  <div class="fs-4 fw-bold text-danger" id="summary-failed">-</div>
+                  <div class="small text-body-secondary">Brak wsparcia</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="d-none">
+
+    <!-- Testy multimediów: GIF, obrazy, SVG (statyczny HTML dla pełnej zgodności od 1995 r.) -->
+    <section class="card shadow-sm mb-4">
+      <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h2 class="h6 mb-0 fw-semibold">
+          <i class="bi bi-images me-2 text-primary"></i>Test obrazów, animowanego GIF i grafiki wektorowej
+        </h2>
+        <span class="small text-body-secondary" id="media-images-summary">Ładowanie testowych grafik...</span>
+      </div>
+      <div class="card-body">
+        <p class="small text-body-secondary">
+          Wszystkie poniższe obrazy są osadzone standardowym znacznikiem HTML <code>&lt;img&gt;</code>, dzięki czemu
+          wyświetlą się także w bardzo starych przeglądarkach (bez CSS i JavaScript).
+        </p>
+
+        <div class="table-responsive">
+          <table class="table table-bordered align-middle mb-0" border="1" cellpadding="6" cellspacing="0" width="100%">
+            <thead>
+              <tr>
+                <th>Format</th>
+                <th>Podgląd</th>
+                <th>Co sprawdza</th>
+                <th>Status odczytu</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>GIF (animowany)</strong><br><small class="text-body-secondary">GIF89a, 8 klatek</small></td>
+                <td>
+                  <div class="media-preview-box bg-body-tertiary">
+                    <img id="img-test-gif" src="assets/test-anim.gif" width="160" height="60" alt="Animowany test GIF" border="0">
+                  </div>
+                </td>
+                <td class="small">Animację klatkową oraz klasyczny format z 1989/1995 roku (kwadrat powinien płynnie się przesuwać).</td>
+                <td><span class="badge text-bg-secondary" id="status-img-gif">HTML OK (oczekiwanie na JS)</span></td>
+              </tr>
+              <tr>
+                <td><strong>BMP</strong><br><small class="text-body-secondary">Bitmapa Windows 24-bit</small></td>
+                <td>
+                  <div class="media-preview-box bg-body-tertiary">
+                    <img id="img-test-bmp" src="assets/test-image.bmp" width="160" height="60" alt="Testowa bitmapa BMP" border="0">
+                  </div>
+                </td>
+                <td class="small">Pasy kolorów i gradient w formacie Windows BMP (obsługiwany od wczesnych wersji IE).</td>
+                <td><span class="badge text-bg-secondary" id="status-img-bmp">HTML OK (oczekiwanie na JS)</span></td>
+              </tr>
+              <tr>
+                <td><strong>JPEG</strong><br><small class="text-body-secondary">Kompresja stratna</small></td>
+                <td>
+                  <div class="media-preview-box bg-body-tertiary">
+                    <img id="img-test-jpg" src="assets/test-photo.jpg" width="160" height="60" alt="Testowy obraz JPEG" border="0">
+                  </div>
+                </td>
+                <td class="small">Dekodowanie zdjęć i płynnych przejść tonalnych w formacie JPEG.</td>
+                <td><span class="badge text-bg-secondary" id="status-img-jpg">HTML OK (oczekiwanie na JS)</span></td>
+              </tr>
+              <tr>
+                <td><strong>PNG (alfa)</strong><br><small class="text-body-secondary">Przezroczystość 32-bit</small></td>
+                <td>
+                  <div class="media-preview-box checkerboard-bg">
+                    <img id="img-test-png" src="assets/test-alpha.png" width="160" height="60" alt="Testowy obraz PNG z przezroczystością" border="0">
+                  </div>
+                </td>
+                <td class="small">Kanał przezroczystości alfa (szachownica w tle powinna prześwitywać; IE6 i starsze nie wspierają pełnego alfa PNG).</td>
+                <td><span class="badge text-bg-secondary" id="status-img-png">HTML OK (oczekiwanie na JS)</span></td>
+              </tr>
+              <tr>
+                <td><strong>SVG</strong><br><small class="text-body-secondary">Grafika wektorowa XML</small></td>
+                <td>
+                  <div class="media-preview-box checkerboard-bg">
+                    <img id="img-test-svg" src="assets/test-vector.svg" width="160" height="60" alt="Testowa grafika wektorowa SVG" border="0">
+                  </div>
+                </td>
+                <td class="small">Renderowanie grafiki wektorowej SVG (obsługiwane od IE 9+, brak wsparcia w przeglądarkach z lat 90.).</td>
+                <td><span class="badge text-bg-secondary" id="status-img-svg">HTML OK (oczekiwanie na JS)</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <hr class="d-none">
+
+    <!-- Test Wideo i Audio -->
+    <section class="row g-4 mb-4">
+      <div class="col-lg-6">
+        <div class="card h-100 shadow-sm">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="h6 mb-0 fw-semibold"><i class="bi bi-film me-2 text-primary"></i>Test Wideo (&lt;video&gt; i kodeki)</h2>
+            <span class="badge text-bg-secondary" id="video-support-badge">Sprawdzanie...</span>
+          </div>
+          <div class="card-body">
+            <div class="mb-3">
+              <video id="video-player" class="video-stage w-100" width="320" height="180" controls muted playsinline>
+                <p>Twoja przeglądarka nie obsługuje znacznika HTML5 <code>&lt;video&gt;</code> (np. Internet Explorer 8 i starsze).</p>
+              </video>
+            </div>
+            <div class="d-flex flex-wrap gap-2 mb-3">
+              <button id="video-stream-btn" type="button" class="btn btn-outline-primary btn-sm">
+                <i class="bi bi-broadcast me-1"></i>Generuj testowy obraz wideo
+              </button>
+              <label class="btn btn-outline-secondary btn-sm mb-0" for="media-file-input">
+                <i class="bi bi-folder2-open me-1"></i>Otwórz własny plik wideo/obraz
+              </label>
+              <input id="media-file-input" type="file" accept="video/*,audio/*,image/*" class="d-none">
+            </div>
+            <p class="small text-body-secondary mb-2" id="video-status-note">
+              Możesz wygenerować lokalny strumień testowy (Canvas) lub wybrać własny plik wideo.
+            </p>
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered mb-0" border="1" cellpadding="4" cellspacing="0" width="100%">
+                <thead>
+                  <tr>
+                    <th>Kodek / Kontener Wideo</th>
+                    <th>canPlayType</th>
+                  </tr>
+                </thead>
+                <tbody id="video-codecs-body">
+                  <tr>
+                    <td colspan="2" class="small text-body-secondary">Wymaga JavaScript do odpytania kodeków.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card h-100 shadow-sm">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="h6 mb-0 fw-semibold"><i class="bi bi-volume-up me-2 text-primary"></i>Test Audio (&lt;audio&gt; i WAV)</h2>
+            <span class="badge text-bg-secondary" id="audio-support-badge">Sprawdzanie...</span>
+          </div>
+          <div class="card-body">
+            <p class="small text-body-secondary">
+              Poniżej znajduje się krótki plik dźwiękowy <code>WAV</code> (0,5 s). Starsze przeglądarki mogą użyć linku bezpośredniego.
+            </p>
+            <div class="mb-3">
+              <audio id="audio-player" class="w-100" controls preload="metadata">
+                <source src="assets/test-sound.wav" type="audio/wav">
+                Twoja przeglądarka nie obsługuje znacznika HTML5 <code>&lt;audio&gt;</code>.
+              </audio>
+              <div class="mt-2 small">
+                Link klasyczny (dla IE 3–8): <a href="assets/test-sound.wav">Pobierz / odtwórz test-sound.wav</a>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="table table-sm table-bordered mb-0" border="1" cellpadding="4" cellspacing="0" width="100%">
+                <thead>
+                  <tr>
+                    <th>Format Audio</th>
+                    <th>canPlayType</th>
+                  </tr>
+                </thead>
+                <tbody id="audio-codecs-body">
+                  <tr>
+                    <td colspan="2" class="small text-body-secondary">Wymaga JavaScript do odpytania kodeków.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="d-none">
+
+    <!-- Kafelki podstawowych informacji -->
+    <section class="row g-4 mb-4">
+      <div class="col-lg-6">
+        <div class="card h-100 shadow-sm">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="h6 mb-0 fw-semibold"><i class="bi bi-cpu me-2 text-primary"></i>Środowisko i urządzenie</h2>
+            <span class="badge text-bg-secondary" id="online-badge">Sprawdzanie...</span>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0 align-middle" border="1" cellpadding="6" cellspacing="0" width="100%">
+                <tbody id="env-table-body">
+                  <tr>
+                    <td class="ps-3 small text-body-secondary">Dane wykrywane automatycznie przez JavaScript (ES3+).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card h-100 shadow-sm">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="h6 mb-0 fw-semibold"><i class="bi bi-aspect-ratio me-2 text-primary"></i>Ekran i grafika</h2>
+            <span class="badge text-bg-info" id="viewport-badge">-</span>
+          </div>
+          <div class="card-body p-0">
+            <div class="table-responsive">
+              <table class="table table-hover mb-0 align-middle" border="1" cellpadding="6" cellspacing="0" width="100%">
+                <tbody id="display-table-body">
+                  <tr>
+                    <td class="ps-3 small text-body-secondary">Dane wykrywane automatycznie przez JavaScript (ES3+).</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="d-none">
+
+    <!-- Testy API i pamięci -->
+    <section class="card shadow-sm mb-4">
+      <div class="card-header d-flex flex-wrap justify-content-between align-items-center gap-2">
+        <h2 class="h6 mb-0 fw-semibold"><i class="bi bi-puzzle me-2 text-primary"></i>Obsługa Web API i pamięci</h2>
+        <div class="btn-group btn-group-sm" role="group" aria-label="Filtr wyników">
+          <button type="button" class="btn btn-outline-primary active" data-filter="all">Wszystkie</button>
+          <button type="button" class="btn btn-outline-primary" data-filter="pass">Zaliczone</button>
+          <button type="button" class="btn btn-outline-primary" data-filter="fail">Brak wsparcia</button>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="row g-3" id="features-grid">
+          <div class="col-12 small text-body-secondary">Wymaga JavaScript (ES3+) do sprawdzenia interfejsów API.</div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="d-none">
+
+    <!-- Uprawnienia i testy interaktywne -->
+    <section class="row g-4 mb-4">
+      <div class="col-lg-6">
+        <div class="card h-100 shadow-sm">
+          <div class="card-header fw-semibold">
+            <h2 class="h6 mb-0 fw-semibold"><i class="bi bi-shield-check me-2 text-primary"></i>Status uprawnień (Permissions API)</h2>
+          </div>
+          <div class="card-body">
+            <p class="small text-body-secondary">
+              Odczytuje aktualny stan uprawnień bez wyświetlania okienek z prośbą o dostęp.
+            </p>
+            <ul class="list-group list-group-flush" id="permissions-list"></ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="col-lg-6">
+        <div class="card h-100 shadow-sm">
+          <div class="card-header d-flex justify-content-between align-items-center">
+            <h2 class="h6 mb-0 fw-semibold"><i class="bi bi-speedometer2 me-2 text-primary"></i>Mini-benchmark wydajności</h2>
+            <button id="benchmark-btn" type="button" class="btn btn-sm btn-outline-primary">
+              <i class="bi bi-lightning-charge me-1"></i>Start benchmarku
+            </button>
+          </div>
+          <div class="card-body">
+            <p class="small text-body-secondary">
+              Mierzy czas obliczeń JS (sortowanie i tablicowanie), tworzenia elementów DOM oraz płynność animacji (FPS).
+            </p>
+            <div class="progress mb-3 d-none" id="benchmark-progress-wrap" role="progressbar" aria-label="Postęp benchmarku">
+              <div class="progress-bar progress-bar-striped progress-bar-animated" id="benchmark-progress" style="width: 0%"></div>
+            </div>
+            <div class="row g-2" id="benchmark-results">
+              <div class="col-sm-4">
+                <div class="p-3 border rounded text-center">
+                  <div class="small text-body-secondary">Obliczenia JS</div>
+                  <div class="fs-5 fw-semibold mt-1" id="bench-js">—</div>
+                </div>
+              </div>
+              <div class="col-sm-4">
+                <div class="p-3 border rounded text-center">
+                  <div class="small text-body-secondary">Test DOM</div>
+                  <div class="fs-5 fw-semibold mt-1" id="bench-dom">—</div>
+                </div>
+              </div>
+              <div class="col-sm-4">
+                <div class="p-3 border rounded text-center">
+                  <div class="small text-body-secondary">Płynność (FPS)</div>
+                  <div class="fs-5 fw-semibold mt-1" id="bench-fps">—</div>
+                </div>
+              </div>
+            </div>
+            <div class="mt-3 small text-body-secondary" id="bench-note">
+              Kliknij „Start benchmarku”, aby uruchomić krótki (~1 s) pomiar.
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <hr class="d-none">
+
+    <!-- Interaktywny test schowka i localStorage -->
+    <section class="card shadow-sm">
+      <div class="card-header fw-semibold">
+        <h2 class="h6 mb-0 fw-semibold"><i class="bi bi-tools me-2 text-primary"></i>Testy interaktywne (LocalStorage i Schowek)</h2>
+      </div>
+      <div class="card-body">
+        <div class="row g-3 align-items-end">
+          <div class="col-md-5">
+            <label for="storage-input" class="form-label small">Wartość testowa do zapisu w <code>localStorage</code></label>
+            <input type="text" class="form-control" id="storage-input" value="Test przeglądarki OK">
+          </div>
+          <div class="col-md-7 d-flex flex-wrap gap-2">
+            <button id="storage-save-btn" type="button" class="btn btn-outline-success">
+              <i class="bi bi-save me-1"></i>Zapisz i odczytaj
+            </button>
+            <button id="storage-clear-btn" type="button" class="btn btn-outline-danger">
+              <i class="bi bi-trash me-1"></i>Wyczyść wpis
+            </button>
+            <button id="clipboard-test-btn" type="button" class="btn btn-outline-secondary">
+              <i class="bi bi-clipboard me-1"></i>Kopiuj do schowka
+            </button>
+          </div>
+        </div>
+        <div class="alert alert-secondary mt-3 mb-0 py-2 small" id="interactive-status" role="status">
+          Gotowy do uruchomienia testu zapisu lub schowka.
+        </div>
+        <div class="mt-3 d-none" id="json-fallback-wrap">
+          <label for="json-fallback-output" class="form-label small">Raport JSON (skopiuj ręcznie, jeśli pobieranie plików nie jest obsługiwane):</label>
+          <textarea id="json-fallback-output" class="form-control mono-value" rows="6" readonly></textarea>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="border-top py-3 mt-4 text-center small text-body-secondary">
+    <div class="container">
+      Tester Przeglądarki • Działa lokalnie (HTML + CSS + ES3/ES5 JS + Bootstrap 5)
+    </div>
+  </footer>
+
+  <script src="app.js" type="text/javascript"></script>
+</body>
+</html>
